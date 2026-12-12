@@ -1,13 +1,12 @@
 import java.time.LocalDate;
-import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-public class Enrollment implements Gradable {//interface Gradable is implemented to provide grading functionalities for the Enrollment class
+public class Enrollment implements Gradable {
     private final Student student;
     private final Course course;
-    private final LocalDate enrolledOn;//datatype LocalDate is used to represent the date when the student enrolled in the course
-    private final Map<String, Double> marks;// LinkedHashMap is used to maintain the order of assessments and their corresponding marks
+    private final LocalDate enrolledOn;
+    private final Map<String, Double> marks;
     private Double overrideTotal;
 
     public Enrollment(Student student, Course course, LocalDate enrolledOn) {
@@ -31,73 +30,50 @@ public class Enrollment implements Gradable {//interface Gradable is implemented
     }
 
     public Map<String, Double> getMarks() {
-        return Collections.unmodifiableMap(marks);
+        // TODO: Return a read-only or copy map of the recorded assessment marks
+        return new LinkedHashMap<>();
     }
 
     public void setMark(String assessmentName, double mark) {
-        this.overrideTotal = null;
-        this.marks.put(assessmentName, mark);//add mark for the specified assessment to the marks map, replacing any existing mark for that assessment
+        // TODO: Reset overrideTotal to null and put assessmentName with mark into the marks map
     }
 
     public void setOverrideTotal(Double overrideTotal) {
-        this.overrideTotal = overrideTotal;
+        // TODO: Update overrideTotal with the provided value
     }
 
-    public boolean isFullyGraded() {// Check if the enrollment has been fully graded, either by having an override total or by having marks for all assessments in the course
-        if (overrideTotal != null) {// If an override total is set, consider the enrollment fully graded
-            return true;
-        }
-        if (course.getAssessments().isEmpty()) {
-            return false;
-        }
-        for (Assessment a : course.getAssessments()) {//بيشيك لو في اسيسمنت في الكورس مش موجودة في الماركس بتاعت ال انرولمنت
-            if (!marks.containsKey(a.getName())) {//لو حصل هترجع false لان ده معناه ان ال انرولمنت مش متقيم بالكامل
-                return false;
-            }
-        }
-        return true;
+    public boolean isFullyGraded() {
+        // TODO: Return true if overrideTotal != null, or if course has assessments and every assessment name exists in marks
+        return false;
     }
 
     @Override
     public double getTotalMark() {
-        if (overrideTotal != null) {
-            return overrideTotal;
-        }
-        double sum = 0.0;
-        for (double m : marks.values()) {
-            sum += m;
-        }
-        return sum;
+        // TODO: Return overrideTotal if not null; otherwise calculate and return the sum of all marks
+        return 0.0;
     }
 
     @Override
     public double getPercentage() {
-        double max = course.getTotalMaxMark();
-        if (max <= 0) {
-            return (overrideTotal != null) ? overrideTotal : 0.0;
-        }
-        return (getTotalMark() / max) * 100.0;
+        // TODO: Calculate (getTotalMark() / course.getTotalMaxMark()) * 100.0 (handle max <= 0 case)
+        return 0.0;
     }
 
     @Override
     public String getLetterGrade() {
-        double pct = getPercentage();
-        if (pct >= 90.0) return "A";
-        if (pct >= 80.0) return "B";
-        if (pct >= 70.0) return "C";
-        if (pct >= 50.0) return "D";
-        return "F";
+        // TODO: Map getPercentage() to letter grade (A >= 90, B >= 80, C >= 70, D >= 50, F < 50)
+        return "";
     }
 
     @Override
     public boolean isPassed() {
-        return getPercentage() >= 50.0;
+        // TODO: Return true if getPercentage() >= 50.0
+        return false;
     }
 
     @Override
-    public String toString() {//return a string representation of the enrollment, including student name, course code, total mark, percentage, and letter grade
-        return student.getName() + " -> " + course.getCourseCode()
-                + " | Total: " + String.format("%.2f", getTotalMark())
-                + " (" + String.format("%.1f", getPercentage()) + "%, Grade: " + getLetterGrade() + ")";
+    public String toString() {
+        // TODO: Return formatted string containing student name, course code, total mark, percentage, and letter grade
+        return "";
     }
 }

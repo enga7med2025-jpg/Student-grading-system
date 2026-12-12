@@ -1,5 +1,4 @@
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 public class Instructor extends Person {
@@ -19,7 +18,7 @@ public class Instructor extends Person {
     }
 
     public void setAcademicTitle(String academicTitle) {
-        this.academicTitle = academicTitle;
+        // TODO: Update academicTitle
     }
 
     public String getDepartment() {
@@ -27,39 +26,36 @@ public class Instructor extends Person {
     }
 
     public void setDepartment(String department) {
-        this.department = department;
+        // TODO: Update department
     }
 
     public List<Course> getCourses() {
-        return Collections.unmodifiableList(courses);
+        // TODO: Return a read-only or copy list of assigned courses
+        return new ArrayList<>();
     }
 
     public boolean teaches(String courseCode) {
-        for (Course c : courses) {
-            if (c.getCourseCode().equalsIgnoreCase(courseCode)) {
-                return true;
-            }
-        }
+        // TODO: Loop through courses and return true if any course matches courseCode (ignoring case)
         return false;
     }
 
-    void assignCourseInternal(Course course) {// Assign a course to the instructor if it's not already assigned
-        if (course != null && !courses.contains(course)) {// Check for null and duplicates
-            courses.add(course);// Add the course to the list if it's valid and not already present
-        }
+    void assignCourseInternal(Course course) {
+        // TODO: Check that course is not null and not already in courses, then add it
     }
 
-    void unassignCourseInternal(String courseCode) {// Unassign a course from the instructor by course code
-        courses.removeIf(c -> c.getCourseCode().equalsIgnoreCase(courseCode));// Remove course by course code, ignoring case
+    void unassignCourseInternal(String courseCode) {
+        // TODO: Remove the course matching courseCode (ignoring case) from courses
     }
 
     @Override
     public String getRole() {
-        return "Instructor";
+        // TODO: Return the role name ("Instructor")
+        return "";
     }
 
     @Override
     public String toString() {
-        return super.toString() + " | Title: " + academicTitle + " | Dept: " + department;
+        // TODO: Return formatted string combining super.toString(), academicTitle, and department
+        return "";
     }
 }

@@ -1,56 +1,45 @@
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 public class Student extends Person {
-    private final List<Enrollment> enrollments;// List to hold the student's enrollments
+    private final List<Enrollment> enrollments;
 
-    public Student(String id, String name, String email, String phone) {// Call the superclass constructor to initialize the Person fields
+    public Student(String id, String name, String email, String phone) {
         super(id, name, email, phone);
         this.enrollments = new ArrayList<>();
     }
 
     public List<Enrollment> getEnrollments() {
-        return Collections.unmodifiableList(enrollments);//return read-only list to prevent external modification
+        // TODO: Return a read-only or copy list of the student's enrollments
+        return new ArrayList<>();
     }
 
     public void addEnrollment(Enrollment enrollment) {
-        if (enrollment != null && !enrollments.contains(enrollment)) {// Check for null and duplicates
-            enrollments.add(enrollment);// Add the enrollment to the list if it's valid and not already present
-        }
+        // TODO: Check that enrollment is not null and not already present, then add it to enrollments
     }
 
     public void removeEnrollment(String courseCode) {
-        enrollments.removeIf(e -> e.getCourse().getCourseCode().equalsIgnoreCase(courseCode));// Remove enrollment by course code, ignoring case
+        // TODO: Remove the enrollment matching courseCode (ignoring case) from enrollments
     }
 
     public List<Course> getEnrolledCourses() {
-        List<Course> courses = new ArrayList<>();
-        for (Enrollment e : enrollments) {// Iterate through enrollments and collect courses
-            courses.add(e.getCourse());
-        }
-        return courses;
+        // TODO: Iterate through enrollments, collect each Course into a list, and return it
+        return new ArrayList<>();
     }
 
-    public double getCourseGrade(String courseCode) {// Get the grade for a specific course
-        for (Enrollment e : enrollments) {
-            if (e.getCourse().getCourseCode().equalsIgnoreCase(courseCode)) {
-                return e.getTotalMark();
-            }
-        }
-        throw new IllegalArgumentException("Student " + getId() + " is not enrolled in course " + courseCode);// Throw exception if not enrolled
+    public double getCourseGrade(String courseCode) {
+        // TODO: Search enrollments for matching courseCode and return its total mark; throw IllegalArgumentException if not enrolled
+        return 0.0;
     }
 
-    public double getTotalGrades() {// Calculate the total grades across all enrollments
-        double sum = 0.0;
-        for (Enrollment e : enrollments) {
-            sum += e.getTotalMark();
-        }
-        return sum;
+    public double getTotalGrades() {
+        // TODO: Calculate and return the sum of total marks across all enrollments
+        return 0.0;
     }
 
     @Override
-    public String getRole() {// Return the role of the person, which is "Student" for this class
-        return "Student";
+    public String getRole() {
+        // TODO: Return the role name ("Student")
+        return "";
     }
 }

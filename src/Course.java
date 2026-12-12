@@ -1,5 +1,4 @@
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 public class Course {
@@ -10,10 +9,8 @@ public class Course {
     private final List<Assessment> assessments;
 
     public Course(String courseCode, String title, int creditHours) {
-        if (courseCode == null || courseCode.trim().isEmpty()) {
-            throw new IllegalArgumentException("Course code cannot be null or empty.");
-        }
-        this.courseCode = courseCode.trim().toUpperCase();
+        // TODO: Validate that courseCode is not null or empty, and store it trimmed and uppercased
+        this.courseCode = courseCode;
         this.title = title;
         this.creditHours = creditHours;
         this.assessments = new ArrayList<>();
@@ -28,7 +25,7 @@ public class Course {
     }
 
     public void setTitle(String title) {
-        this.title = title;
+        // TODO: Update title
     }
 
     public int getCreditHours() {
@@ -36,7 +33,7 @@ public class Course {
     }
 
     public void setCreditHours(int creditHours) {
-        this.creditHours = creditHours;
+        // TODO: Update creditHours
     }
 
     public Instructor getInstructor() {
@@ -44,30 +41,26 @@ public class Course {
     }
 
     public void setInstructor(Instructor instructor) {
-        this.instructor = instructor;
+        // TODO: Assign instructor to this course
     }
 
     public List<Assessment> getAssessments() {
-        return Collections.unmodifiableList(assessments);
+        // TODO: Return a read-only or copy list of assessments
+        return new ArrayList<>();
     }
 
     public void addAssessment(Assessment assessment) {
-        if (assessment != null) {
-            assessments.add(assessment);
-        }
+        // TODO: Check that assessment is not null and add it to assessments list
     }
 
     public double getTotalMaxMark() {
-        double total = 0.0;
-        for (Assessment a : assessments) {
-            total += a.getMaxMark();
-        }
-        return total;
+        // TODO: Loop through assessments and return the sum of their max marks
+        return 0.0;
     }
 
     @Override
     public String toString() {
-        String instName = (instructor != null) ? instructor.getName() : "Unassigned";
-        return courseCode + " - " + title + " (" + creditHours + " CH) | Instructor: " + instName;
+        // TODO: Return formatted course string (courseCode, title, creditHours, and instructor name or "Unassigned")
+        return "";
     }
 }

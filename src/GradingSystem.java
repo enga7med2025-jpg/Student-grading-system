@@ -20,10 +20,10 @@ public class GradingSystem {
 
     // --- Student Management ---
     public Student addStudent(String id, String name, String email, String phone) {
-        if (students.containsKey(id)) {
-            throw new IllegalArgumentException("Student with ID " + id + " already exists.");
+        if (students.containsKey(id)) {// Check if a student with the same ID already exists
+            throw new IllegalArgumentException("Student with ID " + id + " already exists.");// Throw an exception if the student ID is already in use
         }
-        Student student = new Student(id, name, email, phone);
+        Student student = new Student(id, name, email, phone);// Create a new Student object with the provided details
         students.put(student.getId(), student);
         return student;
     }
@@ -36,7 +36,7 @@ public class GradingSystem {
     }
 
     public Student getStudent(String id) throws StudentNotFoundException {
-        Student student = students.get(id);
+        Student student = students.get(id);// Retrieve the student from the map using the provided ID
         if (student == null) {
             throw new StudentNotFoundException("Student with ID '" + id + "' was not found.");
         }
@@ -46,7 +46,7 @@ public class GradingSystem {
     // --- Instructor Management ---
     public Instructor addInstructor(String id, String name, String email, String phone,
                                     String academicTitle, String department) {
-        if (instructors.containsKey(id)) {
+        if (instructors.containsKey(id)) {// Check if an instructor with the same ID already exists
             throw new IllegalArgumentException("Instructor with ID " + id + " already exists.");
         }
         Instructor instructor = new Instructor(id, name, email, phone, academicTitle, department);
@@ -78,12 +78,12 @@ public class GradingSystem {
         if (courses.containsKey(key)) {
             throw new IllegalArgumentException("Course " + key + " already exists.");
         }
-        Course course = new Course(key, title, creditHours);
-        courses.put(key, course);
+        Course course = new Course(key, title, creditHours);// Create a new Course object with the provided details
+        courses.put(key, course);// Add the course to the courses map using the uppercase course code as the key
         return course;
     }
 
-    public void editCourse(String courseCode, String title, int creditHours) throws CourseNotFoundException {
+    public void editCourse(String courseCode, String title, int creditHours) throws CourseNotFoundException {//exception if the course with the specified code does not exist
         Course course = getCourse(courseCode);
         course.setTitle(title);
         course.setCreditHours(creditHours);
@@ -94,10 +94,10 @@ public class GradingSystem {
         if (course.getInstructor() != null) {
             course.getInstructor().unassignCourseInternal(course.getCourseCode());
         }
-        enrollments.removeIf(e -> {
+        enrollments.removeIf(e -> {// Remove enrollments associated with the course being deleted
             if (e.getCourse().getCourseCode().equalsIgnoreCase(course.getCourseCode())) {
                 e.getStudent().removeEnrollment(course.getCourseCode());
-                return true;
+                return true;// Return true to indicate that this enrollment should be removed from the list
             }
             return false;
         });
@@ -109,7 +109,7 @@ public class GradingSystem {
         Instructor newInstructor = getInstructor(instructorId);
 
         Instructor oldInstructor = course.getInstructor();
-        if (oldInstructor != null) {
+        if (oldInstructor != null) {// If the course already has an instructor assigned, unassign the course from the old instructor
             oldInstructor.unassignCourseInternal(course.getCourseCode());
         }
 
@@ -117,11 +117,11 @@ public class GradingSystem {
         newInstructor.assignCourseInternal(course);
     }
 
-    public Course getCourse(String courseCode) throws CourseNotFoundException {
+    public Course getCourse(String courseCode) throws CourseNotFoundException {//returns the Course object associated with the provided course code. If the course does not exist, it throws a CourseNotFoundException.
         if (courseCode == null) {
             throw new CourseNotFoundException("Course code cannot be null.");
         }
-        Course course = courses.get(courseCode.trim().toUpperCase());
+        Course course = courses.get(courseCode.trim().toUpperCase());// Retrieve the course from the courses map using the uppercase course code as the key
         if (course == null) {
             throw new CourseNotFoundException("Course '" + courseCode + "' was not found.");
         }
@@ -134,20 +134,21 @@ public class GradingSystem {
 
     // --- Enrollment Management ---
     public Enrollment enrollStudent(String studentId, String courseCode)
-            throws StudentNotFoundException, CourseNotFoundException {
+            throws StudentNotFoundException, CourseNotFoundException {//exception if the student or course with the specified IDs does not exist
         Student student = getStudent(studentId);
         Course course = getCourse(courseCode);
 
-        for (Enrollment e : enrollments) {
-            if (e.getStudent().getId().equals(student.getId())
-                    && e.getCourse().getCourseCode().equals(course.getCourseCode())) {
-                throw new IllegalArgumentException("Student " + studentId + " is already enrolled in " + courseCode);
+        for (Enrollment e : enrollments) {// Check if the student is already enrolled in the course
+            if (e.getStudent().getId().equals(student.getId())//thefirst condition checks if the student ID of the current enrollment matches the provided student ID,
+                    && e.getCourse().getCourseCode().equals(course.getCourseCode())) {// and the second condition checks if the course code of the current enrollment matches the provided course code. If both conditions are true, it means that the student is already enrolled in that course, 
+                throw new IllegalArgumentException("Student " + studentId + " is already enrolled in " + courseCode);//and an exception is thrown to indicate this.
+            //لو طالب مسجل بالفعل في الكورس، سيتم رمي استثناء لإعلام المستخدم بذلك
             }
         }
 
         Enrollment enrollment = new Enrollment(student, course, LocalDate.now());
-        enrollments.add(enrollment);
-        student.addEnrollment(enrollment);
+        enrollments.add(enrollment);// Add the new enrollment to the enrollments list
+        student.addEnrollment(enrollment);// Add the enrollment to the student's list of enrollments
         return enrollment;
     }
 
@@ -168,14 +169,14 @@ public class GradingSystem {
         Course course = getCourse(courseCode);
         Enrollment enrollment = findEnrollment(student.getId(), course.getCourseCode());
 
-        Assessment matchedAssessment = null;
+        Assessment matchedAssessment = null;//هيلف بيه عشان يحط فيه اسم الاسيسمنت
         for (Assessment a : course.getAssessments()) {
             if (a.getName().equalsIgnoreCase(assessmentName)) {
-                matchedAssessment = a;
+                matchedAssessment = a;//هنا بيحطه
                 break;
             }
         }
-        if (matchedAssessment == null) {
+        if (matchedAssessment == null) {//لو ملقاش الاسيسمنت في الكورس هيرمي استثناء
             throw new InvalidMarkException("Assessment '" + assessmentName + "' not found in course " + course.getCourseCode());
         }
         if (mark < 0 || mark > matchedAssessment.getMaxMark()) {
@@ -191,7 +192,12 @@ public class GradingSystem {
         Course course = getCourse(courseCode);
         Enrollment enrollment = findEnrollment(student.getId(), course.getCourseCode());
 
-        double maxPossible = (course.getTotalMaxMark() > 0) ? course.getTotalMaxMark() : 100.0;
+        double maxPossible;
+        if (course.getTotalMaxMark() > 0) {
+            maxPossible = course.getTotalMaxMark();
+        } else {
+            maxPossible = 100.0;
+        }
         if (overrideTotal < 0 || overrideTotal > maxPossible) {
             throw new InvalidMarkException("Invalid total mark " + overrideTotal + ". Must be between 0 and " + maxPossible);
         }
@@ -200,7 +206,7 @@ public class GradingSystem {
     }
 
     // --- Queries & Analytics ---
-    public List<Student> getStudentsInCourse(String courseCode) throws CourseNotFoundException {
+    public List<Student> getStudentsInCourse(String courseCode) throws CourseNotFoundException {//تستخدم في دوال تانية زي getCourseStatistics و getTopStudents عشان تجيب كل الطلاب المسجلين في الكورس المعين
         Course course = getCourse(courseCode);
         List<Student> result = new ArrayList<>();
         for (Enrollment e : enrollments) {
@@ -213,7 +219,7 @@ public class GradingSystem {
 
     public String getStudentTranscript(String studentId) throws StudentNotFoundException {
         Student student = getStudent(studentId);
-        StringBuilder sb = new StringBuilder();
+        StringBuilder sb = new StringBuilder();//buffer to build the transcript string
         sb.append("========================================\n");
         sb.append("TRANSCRIPT: ").append(student.getName()).append(" (ID: ").append(student.getId()).append(")\n");
         sb.append("========================================\n");
@@ -232,7 +238,7 @@ public class GradingSystem {
               .append(" | Grade: ").append(e.getLetterGrade())
               .append(" | Status: ").append(e.isPassed() ? "PASSED" : "FAILED").append("\n");
         }
-        sb.append("Total Cumulative Marks: ").append(String.format("%.2f", student.getTotalGrades())).append("\n");
+        sb.append("Total Cumulative Marks: ").append(String.format("%.2f", student.getTotalGrades())).append("\n");//"%.2f" is used to format the total grades to two decimal places for better readability
         return sb.toString();
     }
 
@@ -250,10 +256,10 @@ public class GradingSystem {
         }
 
         double sum = 0.0;
-        double highest = Double.NEGATIVE_INFINITY;
-        double lowest = Double.POSITIVE_INFINITY;
+        double highest = courseEnrollments.get(0).getTotalMark();
+        double lowest = highest;
         int passedCount = 0;
-        Map<String, Integer> dist = new LinkedHashMap<>();
+        Map<String, Integer> dist = new LinkedHashMap<>();//
         dist.put("A", 0);
         dist.put("B", 0);
         dist.put("C", 0);
@@ -268,7 +274,7 @@ public class GradingSystem {
             if (e.isPassed()) passedCount++;
 
             String grade = e.getLetterGrade();
-            dist.put(grade, dist.getOrDefault(grade, 0) + 1);
+            dist.put(grade, dist.getOrDefault(grade, 0) + 1);//هات عدد الطلاب اللي جابوا التقدير ده (ولو لسه مفيش اعتبرهم 0)، زود عليهم 1
         }
 
         double average = sum / courseEnrollments.size();
@@ -280,7 +286,7 @@ public class GradingSystem {
         sb.append("Average Score     : ").append(String.format("%.2f", average)).append("\n");
         sb.append("Highest Score     : ").append(String.format("%.2f", highest)).append("\n");
         sb.append("Lowest Score      : ").append(String.format("%.2f", lowest)).append("\n");
-        sb.append("Pass Rate         : ").append(String.format("%.1f%%", passRate)).append("\n");
+        sb.append("Pass Rate         : ").append(String.format("%.1f%%", passRate)).append("\n");// Format the pass rate to one decimal place and append a percentage sign for clarity
         sb.append("Grade Distribution: ").append(dist).append("\n");
         return sb.toString();
     }
@@ -294,7 +300,7 @@ public class GradingSystem {
             }
         }
 
-        courseEnrollments.sort(Comparator.comparingDouble(Enrollment::getTotalMark).reversed());
+        courseEnrollments.sort(Comparator.comparingDouble(Enrollment::getTotalMark).reversed());//comparator to sort the enrollments in descending order based on their total marks, so that the highest scoring students come first
 
         List<Student> top = new ArrayList<>();
         int limit = Math.min(Math.max(n, 0), courseEnrollments.size());
@@ -314,8 +320,8 @@ public class GradingSystem {
         return atRisk;
     }
 
-    private Enrollment findEnrollment(String studentId, String courseCode) {
-        for (Enrollment e : enrollments) {
+    private Enrollment findEnrollment(String studentId, String courseCode) {//دي دالة مساعدة للبحث عن ال انرولمنت بتاع الطالب في الكورس المعين. لو مش موجودة هترمي استثناء
+        for (Enrollment e : enrollments) {//بتستخدم في دوال تانية زي recordMark و withdrawStudent عشان تلاقي ال انرولمنت بتاع الطالب في الكورس المعين
             if (e.getStudent().getId().equals(studentId)
                     && e.getCourse().getCourseCode().equalsIgnoreCase(courseCode)) {
                 return e;

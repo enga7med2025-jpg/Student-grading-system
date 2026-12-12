@@ -43,14 +43,14 @@ public class Instructor extends Person {
         return false;
     }
 
-    void assignCourseInternal(Course course) {
-        if (course != null && !courses.contains(course)) {
-            courses.add(course);
+    void assignCourseInternal(Course course) {// Assign a course to the instructor if it's not already assigned
+        if (course != null && !courses.contains(course)) {// Check for null and duplicates
+            courses.add(course);// Add the course to the list if it's valid and not already present
         }
     }
 
-    void unassignCourseInternal(String courseCode) {
-        courses.removeIf(c -> c.getCourseCode().equalsIgnoreCase(courseCode));
+    void unassignCourseInternal(String courseCode) {// Unassign a course from the instructor by course code
+        courses.removeIf(c -> c.getCourseCode().equalsIgnoreCase(courseCode));// Remove course by course code, ignoring case
     }
 
     @Override

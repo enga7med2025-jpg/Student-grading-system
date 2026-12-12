@@ -5,7 +5,7 @@ public abstract class Person {
     private String phone;
 
     public Person(String id, String name, String email, String phone) {
-        if (id == null || id.trim().isEmpty()) {
+        if (id == null || id.trim().isEmpty()) {// Validate that the ID is not null or empty
             throw new IllegalArgumentException("ID cannot be null or empty.");
         }
         this.id = id.trim();
@@ -45,7 +45,7 @@ public abstract class Person {
     public abstract String getRole();
 
     @Override
-    public String toString() {
+    public String toString() {//return more detailed string representation of the Person object, including role, ID, name, email, and phone
         return "[" + getRole() + "] ID: " + id + " | Name: " + name + " | Email: " + email + " | Phone: " + phone;
     }
 }

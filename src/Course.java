@@ -2,21 +2,24 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+// A course has a code, a title, credit hours, one instructor,
+// and a list of assessments (exam, assignment, project...).
 public class Course {
-    private final String courseCode;
+
+    private final String courseCode;               // never changes
     private String title;
     private int creditHours;
-    private Instructor instructor;
-    private final List<Assessment> assessments;
+    private Instructor instructor;                 // null until one is assigned
+    private final List<Assessment> assessments = new ArrayList<>();
 
     public Course(String courseCode, String title, int creditHours) {
         if (courseCode == null || courseCode.trim().isEmpty()) {
-            throw new IllegalArgumentException("Course code cannot be null or empty.");
+            throw new IllegalArgumentException("Course code cannot be empty.");
         }
+        // "sbeg107 " and "SBEG107" must be the same course
         this.courseCode = courseCode.trim().toUpperCase();
         this.title = title;
         this.creditHours = creditHours;
-        this.assessments = new ArrayList<>();
     }
 
     public String getCourseCode() {
@@ -47,18 +50,21 @@ public class Course {
         this.instructor = instructor;
     }
 
+    // Read-only view: others can look at the list but cannot add/remove directly.
     public List<Assessment> getAssessments() {
         return Collections.unmodifiableList(assessments);
     }
 
+    // The only way to add an assessment.
     public void addAssessment(Assessment assessment) {
         if (assessment != null) {
             assessments.add(assessment);
         }
     }
 
+    // Sum of all max marks (e.g. 60 + 20 + 20 = 100).
     public double getTotalMaxMark() {
-        double total = 0.0;
+        double total = 0;
         for (Assessment a : assessments) {
             total += a.getMaxMark();
         }
@@ -67,7 +73,7 @@ public class Course {
 
     @Override
     public String toString() {
-        String instName = (instructor != null) ? instructor.getName() : "Unassigned";
-        return courseCode + " - " + title + " (" + creditHours + " CH) | Instructor: " + instName;
+        String instructorName = (instructor != null) ? instructor.getName() : "Unassigned";
+        return courseCode + " - " + title + " (" + creditHours + " CH) | Instructor: " + instructorName;
     }
 }

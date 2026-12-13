@@ -75,7 +75,7 @@ public class GradingSystem {
     // --- Course Management (Administrator) ---
     public Course addCourse(String courseCode, String title, int creditHours) {
         String key = courseCode.trim().toUpperCase();
-        if (key.isEmpty()) {
+        if (key.isEmpty()) {// Check if the course code is empty after trimming whitespace
             throw new IllegalArgumentException("Course code cannot be empty.");
         }
         if (courses.containsKey(key)) {

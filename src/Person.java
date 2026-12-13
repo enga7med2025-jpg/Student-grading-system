@@ -1,14 +1,13 @@
 public abstract class Person {
-    private final String id;
+
+    private String id;
     private String name;
     private String email;
     private String phone;
 
     public Person(String id, String name, String email, String phone) {
-        if (id == null || id.trim().isEmpty()) {
-            throw new IllegalArgumentException("ID cannot be null or empty.");
-        }
-        this.id = id.trim();
+        super();
+        this.id = id;
         this.name = name;
         this.email = email;
         this.phone = phone;
@@ -43,9 +42,4 @@ public abstract class Person {
     }
 
     public abstract String getRole();
-
-    @Override
-    public String toString() {
-        return "[" + getRole() + "] ID: " + id + " | Name: " + name + " | Email: " + email + " | Phone: " + phone;
-    }
 }

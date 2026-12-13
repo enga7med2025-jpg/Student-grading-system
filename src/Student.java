@@ -1,9 +1,9 @@
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 public class Student extends Person {
-    private final List<Enrollment> enrollments;
+
+    private List<Enrollment> enrollments;
 
     public Student(String id, String name, String email, String phone) {
         super(id, name, email, phone);
@@ -11,17 +11,20 @@ public class Student extends Person {
     }
 
     public List<Enrollment> getEnrollments() {
-        return Collections.unmodifiableList(enrollments);
+        return enrollments;
     }
 
     public void addEnrollment(Enrollment enrollment) {
-        if (enrollment != null && !enrollments.contains(enrollment)) {
-            enrollments.add(enrollment);
-        }
+        enrollments.add(enrollment);
     }
 
     public void removeEnrollment(String courseCode) {
-        enrollments.removeIf(e -> e.getCourse().getCourseCode().equalsIgnoreCase(courseCode));
+        for (int i = 0; i < enrollments.size(); i++) {
+            if (enrollments.get(i).getCourse().getCourseCode().equals(courseCode)) {
+                enrollments.remove(i);
+                break;
+            }
+        }
     }
 
     public List<Course> getEnrolledCourses() {
@@ -34,19 +37,19 @@ public class Student extends Person {
 
     public double getCourseGrade(String courseCode) {
         for (Enrollment e : enrollments) {
-            if (e.getCourse().getCourseCode().equalsIgnoreCase(courseCode)) {
+            if (e.getCourse().getCourseCode().equals(courseCode)) {
                 return e.getTotalMark();
             }
         }
-        throw new IllegalArgumentException("Student " + getId() + " is not enrolled in course " + courseCode);
+        return 0.0;
     }
 
     public double getTotalGrades() {
-        double sum = 0.0;
+        double total = 0.0;
         for (Enrollment e : enrollments) {
-            sum += e.getTotalMark();
+            total += e.getTotalMark();
         }
-        return sum;
+        return total;
     }
 
     @Override

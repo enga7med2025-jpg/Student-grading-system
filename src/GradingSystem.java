@@ -75,6 +75,9 @@ public class GradingSystem {
     // --- Course Management (Administrator) ---
     public Course addCourse(String courseCode, String title, int creditHours) {
         String key = courseCode.trim().toUpperCase();
+        if (key.isEmpty()) {
+            throw new IllegalArgumentException("Course code cannot be empty.");
+        }
         if (courses.containsKey(key)) {
             throw new IllegalArgumentException("Course " + key + " already exists.");
         }

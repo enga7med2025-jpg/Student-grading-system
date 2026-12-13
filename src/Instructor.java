@@ -1,16 +1,17 @@
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class Instructor extends Person {
     private String academicTitle;
     private String department;
-    private final List<Course> courses;
+    private final List<Course> coursesInstructor;
 
     public Instructor(String id, String name, String email, String phone, String academicTitle, String department) {
         super(id, name, email, phone);
         this.academicTitle = academicTitle;
         this.department = department;
-        this.courses = new ArrayList<>();
+        this.coursesInstructor = new ArrayList<>();
     }
 
     public String getAcademicTitle() {
@@ -18,7 +19,7 @@ public class Instructor extends Person {
     }
 
     public void setAcademicTitle(String academicTitle) {
-        // TODO: Update academicTitle
+        this.academicTitle = academicTitle;
     }
 
     public String getDepartment() {
@@ -26,36 +27,39 @@ public class Instructor extends Person {
     }
 
     public void setDepartment(String department) {
-        // TODO: Update department
+        this.department = department;
     }
 
-    public List<Course> getCourses() {
-        // TODO: Return a read-only or copy list of assigned courses
-        return new ArrayList<>();
+    public List<Course> getCoursesInstructor() {
+        return Collections.unmodifiableList(coursesInstructor);
     }
 
     public boolean teaches(String courseCode) {
-        // TODO: Loop through courses and return true if any course matches courseCode (ignoring case)
+        for (Course c : coursesInstructor) {
+            if (c.getCourseCode().equalsIgnoreCase(courseCode)) {
+                return true;
+            }
+        }
         return false;
     }
 
     void assignCourseInternal(Course course) {
-        // TODO: Check that course is not null and not already in courses, then add it
+        if (course != null && !coursesInstructor.contains(course)) {
+            coursesInstructor.add(course);
+        }
     }
 
     void unassignCourseInternal(String courseCode) {
-        // TODO: Remove the course matching courseCode (ignoring case) from courses
+        coursesInstructor.removeIf((Course x) -> x.getCourseCode().equalsIgnoreCase(courseCode));
     }
 
     @Override
     public String getRole() {
-        // TODO: Return the role name ("Instructor")
-        return "";
+        return "Instructor";
     }
 
     @Override
     public String toString() {
-        // TODO: Return formatted string combining super.toString(), academicTitle, and department
-        return "";
+        return super.toString() + " | Title: " + academicTitle + " | Dept: " + department;
     }
 }

@@ -1,26 +1,40 @@
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class Student extends Person {
-
-    private List<Enrollment> enrollments;
+    private List<Enrollment> enrollments = new ArrayList<>();
 
     public Student(String id, String name, String email, String phone) {
         super(id, name, email, phone);
-        this.enrollments = new ArrayList<>();
     }
 
     public List<Enrollment> getEnrollments() {
-        return enrollments;
+        return Collections.unmodifiableList(enrollments);
     }
 
     public void addEnrollment(Enrollment enrollment) {
+        if (enrollment == null) {
+            throw new IllegalArgumentException("Enrollment cannot be null");
+        }
+        
+        for (Enrollment e : enrollments) {
+            if (e.getCourse().getCourseCode().equalsIgnoreCase(enrollment.getCourse().getCourseCode())) {
+                throw new IllegalArgumentException("Course already enrolled");
+            }
+        }
+        
         enrollments.add(enrollment);
     }
 
     public void removeEnrollment(String courseCode) {
+        if (courseCode == null) {
+            return;
+        }
+        
         for (int i = 0; i < enrollments.size(); i++) {
-            if (enrollments.get(i).getCourse().getCourseCode().equals(courseCode)) {
+            Enrollment e = enrollments.get(i);
+            if (e.getCourse().getCourseCode().equalsIgnoreCase(courseCode)) {
                 enrollments.remove(i);
                 break;
             }
@@ -36,16 +50,21 @@ public class Student extends Person {
     }
 
     public double getCourseGrade(String courseCode) {
+        if (courseCode == null) {
+            throw new IllegalArgumentException("Course code cannot be null");
+        }
+        
         for (Enrollment e : enrollments) {
-            if (e.getCourse().getCourseCode().equals(courseCode)) {
+            if (e.getCourse().getCourseCode().equalsIgnoreCase(courseCode)) {
                 return e.getTotalMark();
             }
         }
-        return 0.0;
+        
+        throw new IllegalArgumentException("Student is not enrolled in this course");
     }
 
     public double getTotalGrades() {
-        double total = 0.0;
+        double total = 0;
         for (Enrollment e : enrollments) {
             total += e.getTotalMark();
         }

@@ -55,7 +55,11 @@ public class GradingSystem {
     }
 
     public void editInstructor(String id, String name, String email, String phone,
-                               String academicTitle, String department) {
+                               String academicTitle, String department) 
+                               throws InstructorNotFoundException {
+        if(!instructors.containsKey(id) || instructors.get(id) == null) {
+            throw new InstructorNotFoundException("Instructor with ID '" + id + "' was not found.");
+        }
         Instructor instructor = getInstructor(id);
         instructor.setName(name);
         instructor.setEmail(email);
@@ -64,10 +68,10 @@ public class GradingSystem {
         instructor.setDepartment(department);
     }
 
-    public Instructor getInstructor(String id) {
+    public Instructor getInstructor(String id) throws InstructorNotFoundException {
         Instructor instructor = instructors.get(id);
         if (instructor == null) {
-            throw new IllegalArgumentException("Instructor with ID '" + id + "' was not found.");
+            throw new InstructorNotFoundException("Instructor with ID '" + id + "' was not found.");
         }
         return instructor;
     }
@@ -107,8 +111,9 @@ public class GradingSystem {
         courses.remove(course.getCourseCode());
     }
 
-    public void assignInstructor(String courseCode, String instructorId) throws CourseNotFoundException {
+    public void assignInstructor(String courseCode, String instructorId) throws CourseNotFoundException, InstructorNotFoundException {
         Course course = getCourse(courseCode);
+        
         Instructor newInstructor = getInstructor(instructorId);
 
         Instructor oldInstructor = course.getInstructor();

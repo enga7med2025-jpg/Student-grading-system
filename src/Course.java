@@ -56,7 +56,17 @@ public class Course {
     }
 
     // The only way to add an assessment.
-    public void addAssessment(Assessment assessment) {
+    public void addAssessment(String name, AssessmentType type, double maxMark) {
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("Assessment name cannot be empty.");
+        }
+        if (type == null) {
+            throw new IllegalArgumentException("Assessment type cannot be null.");
+        }
+        if (maxMark < 0) {
+            throw new IllegalArgumentException("Assessment max mark cannot be negative.");
+        }
+        Assessment assessment = new Assessment(name, type, maxMark);
         if (assessment != null) {
             assessments.add(assessment);
         }

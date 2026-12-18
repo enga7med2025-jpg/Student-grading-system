@@ -54,7 +54,7 @@ public boolean isFullyGraded() {
         return false;
     }
     for (Assessment assessment : course.getAssessments()) {
-        if (!marks.containsKey(assessment.getName())) {
+        if (!marks.containsKey(assessment.getName())) {/
             return false;
         }
     }

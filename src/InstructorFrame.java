@@ -288,6 +288,12 @@ public class InstructorFrame extends JFrame {
             return;
         }
         try {
+            Course course = system.getCourse(courseCode);
+            double maxTotal = course.getTotalMaxMark();
+            if (maxTotal <= 0) {
+                showError("Cannot set total grade for a course with no assessments.");
+                return;
+            }
             double total = Double.parseDouble(overrideField.getText().trim());
             system.recordMark(studentObj.toString(), courseCode, total);
             overrideField.setText("");

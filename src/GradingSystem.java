@@ -1,6 +1,4 @@
-import java.io.FileWriter;
 import java.io.IOException;
-import java.io.PrintWriter;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -14,6 +12,8 @@ public class GradingSystem {
     private final Map<String, Course> courses;
     private final List<Enrollment> enrollments;
     private final Map<String, Administrator> admins;
+    private final CsvExporter csvExporter = new CsvExporter();
+    private final CsvImporter csvImporter = new CsvImporter();
 
     public GradingSystem() {
         this.students = new LinkedHashMap<>();
@@ -32,6 +32,14 @@ public class GradingSystem {
         students.put(student.getId(), student);
         return student;
     }
+    public void saveAllData(String folderPath) throws IOException {
+    csvExporter.exportAll(folderPath, admins, instructors, students, courses, enrollments);
+}
+
+    public void loadAllData(String folderPath) throws IOException {
+        csvImporter.importAll(folderPath, admins, instructors, students, courses, enrollments);
+    }
+
 
     public void editStudent(String id, String name, String email, String phone) throws StudentNotFoundException {
         Student student = getStudent(id);
@@ -397,28 +405,9 @@ public class GradingSystem {
 
     // --- Save Courses to Disk (Admin requirement) ---
     public void saveCoursesToFile(String filePath) throws IOException {
-        try (PrintWriter pw = new PrintWriter(new FileWriter(filePath))) {
-            pw.println("CourseCode,Title,CreditHours,InstructorID,InstructorName,TotalMaxMark,EnrolledStudents");
-            for (Course c : courses.values()) {
-                String instId = (c.getInstructor() != null) ? c.getInstructor().getId() : "N/A";
-                String instName = (c.getInstructor() != null) ? c.getInstructor().getName() : "Unassigned";
-                int enrolledCount = 0;
-                for (Enrollment e : enrollments) {
-                    if (e.getCourse().getCourseCode().equals(c.getCourseCode())) {
-                        enrolledCount++;
-                    }
-                }
-                pw.printf("%s,%s,%d,%s,%s,%.2f,%d%n",
-                        c.getCourseCode(),
-                        c.getTitle().replace(",", " "),
-                        c.getCreditHours(),
-                        instId,
-                        instName.replace(",", " "),
-                        c.getTotalMaxMark(),
-                        enrolledCount);
-            }
-        }
-    } 
+        csvExporter.exportCoursesSummary(filePath, courses, enrollments);
+        saveAllData("data");
+    }
     public double calculateGPA(String studentId) throws StudentNotFoundException {
     Student student = getStudent(studentId);
     double totalPoints = 0.0;

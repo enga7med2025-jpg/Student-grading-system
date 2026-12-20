@@ -144,9 +144,26 @@ public class GradingSystem {
     public List<Course> getAllCourses() {
         return new ArrayList<>(courses.values());
     }
+        public List<Student> getAllStudents() {
+        return new ArrayList<>(students.values());
+    }
+
+    public List<Instructor> getAllInstructors() {
+        return new ArrayList<>(instructors.values());
+    }
+
+    public List<Enrollment> getAllEnrollments() {
+        return new ArrayList<>(enrollments);
+    }
 
     // --- Enrollment Management ---
-    public Enrollment enrollStudent(String studentId, String courseCode)
+        public Enrollment enrollStudent(String studentId, String courseCode)
+            throws StudentNotFoundException, CourseNotFoundException {
+        return enrollStudent(studentId, courseCode, LocalDate.now());
+    }
+
+    public Enrollment enrollStudent(String studentId, String courseCode, LocalDate date)
+
             throws StudentNotFoundException, CourseNotFoundException {//exception if the student or course with the specified IDs does not exist
         Student student = getStudent(studentId);
         Course course = getCourse(courseCode);
@@ -159,7 +176,7 @@ public class GradingSystem {
             }
         }
 
-        Enrollment enrollment = new Enrollment(student, course, LocalDate.now());
+        Enrollment enrollment = new Enrollment(student, course, date);
         enrollments.add(enrollment);// Add the new enrollment to the enrollments list
         student.addEnrollment(enrollment);// Add the enrollment to the student's list of enrollments
         return enrollment;

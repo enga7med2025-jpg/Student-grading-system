@@ -46,6 +46,10 @@ public class Enrollment implements Gradable {
         this.overrideTotal = overrideTotal;
     }
 
+        public Double getOverrideTotal() {
+        return overrideTotal;
+    }
+
 public boolean isFullyGraded() {
     if (overrideTotal != null) {
         return true;

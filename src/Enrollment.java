@@ -54,13 +54,33 @@ public boolean isFullyGraded() {
         return false;
     }
     for (Assessment assessment : course.getAssessments()) {
-        if (!marks.containsKey(assessment.getName())) {/
+        if (!marks.containsKey(assessment.getName())) {
             return false;
         }
     }
     return true;
 }
-
+    @Override
+        public boolean hasGrades() {
+        return overrideTotal != null || !marks.isEmpty();
+    }
+    @Override
+    public String getStatus() {
+        if (!isFullyGraded()) {
+            return "IN PROGRESS";
+        }
+        return isPassed() ? "PASSED" : "FAILED";
+    }
+    @Override
+    public double getGradePoints() {
+        switch (getLetterGrade()) {
+            case "A": return 4.0;
+            case "B": return 3.0;
+            case "C": return 2.0;
+            case "D": return 1.0;
+            default:  return 0.0;
+        }
+    }
     @Override
     public double getTotalMark() {
       
@@ -86,7 +106,9 @@ public boolean isFullyGraded() {
 
     @Override
     public String getLetterGrade() {
-        
+        if (!isFullyGraded()) {
+            return "IP";
+        }
         double pct = getPercentage();
         if (pct >= 90.0) return "A";
         if (pct >= 80.0) return "B";
@@ -94,22 +116,23 @@ public boolean isFullyGraded() {
         if (pct >= 50.0) return "D";
         return "F";
     }
-
+    
     @Override
     public boolean isPassed() {
-        
-        if (getPercentage() >= 50.0) {
-            return true;
+        if (!isFullyGraded()) {
+            return false;
         }
-        return false;
+        return getPercentage() >= 50.0;
     }
-
+    
     @Override
     public String toString() {
-        
+        if (!isFullyGraded()) {
+            return student.getName() + " -> " + course.getCourseCode() + " | Status: IN PROGRESS";
+        }
         return student.getName() + " -> " + course.getCourseCode()
                 + " | Total: " + String.format("%.2f", getTotalMark())
-                + " (" + String.format("%.1f", getPercentage()) 
+                + " (" + String.format("%.1f", getPercentage())
                 + "%, Grade: " + getLetterGrade() + ")";
     }
 }

@@ -1,3 +1,6 @@
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.PrintWriter;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -10,12 +13,14 @@ public class GradingSystem {
     private final Map<String, Instructor> instructors;
     private final Map<String, Course> courses;
     private final List<Enrollment> enrollments;
+    private final Map<String, Administrator> admins;
 
     public GradingSystem() {
         this.students = new LinkedHashMap<>();
         this.instructors = new LinkedHashMap<>();
         this.courses = new LinkedHashMap<>();
         this.enrollments = new ArrayList<>();
+        this.admins = new LinkedHashMap<>();
     }
 
     // --- Student Management ---
@@ -226,77 +231,88 @@ public class GradingSystem {
     }
 
     public String getStudentTranscript(String studentId) throws StudentNotFoundException {
-        Student student = getStudent(studentId);
-        StringBuilder sb = new StringBuilder();//buffer to build the transcript string
-        sb.append("========================================\n");
-        sb.append("TRANSCRIPT: ").append(student.getName()).append(" (ID: ").append(student.getId()).append(")\n");
-        sb.append("========================================\n");
+    Student student = getStudent(studentId);
+    StringBuilder sb = new StringBuilder();
+    sb.append("========================================\n");
+    sb.append("TRANSCRIPT: ").append(student.getName()).append(" (ID: ").append(student.getId()).append(")\n");
+    sb.append("========================================\n");
 
-        List<Enrollment> list = student.getEnrollments();
-        if (list.isEmpty()) {
-            sb.append("No courses registered.\n");
-            return sb.toString();
-        }
-
-        for (Enrollment e : list) {
-            Course c = e.getCourse();
-            sb.append("- ").append(c.getCourseCode()).append(" (").append(c.getTitle()).append("): ")
-              .append(String.format("%.2f / %.2f", e.getTotalMark(), c.getTotalMaxMark()))
-              .append(" | ").append(String.format("%.1f%%", e.getPercentage()))
-              .append(" | Grade: ").append(e.getLetterGrade())
-              .append(" | Status: ").append(e.isPassed() ? "PASSED" : "FAILED").append("\n");
-        }
-        sb.append("Total Cumulative Marks: ").append(String.format("%.2f", student.getTotalGrades())).append("\n");//"%.2f" is used to format the total grades to two decimal places for better readability
+    List<Enrollment> list = student.getEnrollments();
+    if (list.isEmpty()) {
+        sb.append("No courses registered.\n");
         return sb.toString();
     }
 
+    for (Enrollment e : list) {
+        Course c = e.getCourse();
+        sb.append("- ").append(c.getCourseCode()).append(" (").append(c.getTitle()).append("): ");
+        if (!e.isFullyGraded()) {
+            sb.append("Status: IN PROGRESS\n");
+        } else {
+            sb.append(String.format("%.2f / %.2f", e.getTotalMark(), c.getTotalMaxMark()))
+              .append(" | ").append(String.format("%.1f%%", e.getPercentage()))
+              .append(" | Grade: ").append(e.getLetterGrade())
+              .append(" | Status: ").append(e.getStatus()).append("\n");
+        }
+    }
+    sb.append("GPA: ").append(String.format("%.2f / 4.00", calculateGPA(studentId))).append("\n");
+    return sb.toString();
+    }
+
     public String getCourseStatistics(String courseCode) throws CourseNotFoundException {
-        Course course = getCourse(courseCode);
-        List<Enrollment> courseEnrollments = new ArrayList<>();
-        for (Enrollment e : enrollments) {
-            if (e.getCourse().getCourseCode().equals(course.getCourseCode())) {
-                courseEnrollments.add(e);
+    Course course = getCourse(courseCode);
+    int totalEnrolled = 0;
+    List<Enrollment> gradedEnrollments = new ArrayList<>();
+    for (Enrollment e : enrollments) {
+        if (e.getCourse().getCourseCode().equals(course.getCourseCode())) {
+            totalEnrolled++;
+            if (e.isFullyGraded()) {
+                gradedEnrollments.add(e);
             }
         }
+    }
 
-        if (courseEnrollments.isEmpty()) {
-            return "No students enrolled in " + course.getCourseCode() + ".";
-        }
+    if (totalEnrolled == 0) {
+        return "No students enrolled in " + course.getCourseCode() + ".";
+    }
+    if (gradedEnrollments.isEmpty()) {
+        return "Enrolled Students: " + totalEnrolled + "\nNo students have been fully graded yet (All IN PROGRESS).";
+    }
 
-        double sum = 0.0;
-        double highest = courseEnrollments.get(0).getTotalMark();
-        double lowest = highest;
-        int passedCount = 0;
-        Map<String, Integer> dist = new LinkedHashMap<>();//
-        dist.put("A", 0);
-        dist.put("B", 0);
-        dist.put("C", 0);
-        dist.put("D", 0);
-        dist.put("F", 0);
+    double sum = 0.0;
+    double highest = gradedEnrollments.get(0).getTotalMark();
+    double lowest = highest;
+    int passedCount = 0;
+    Map<String, Integer> dist = new LinkedHashMap<>();
+    dist.put("A", 0);
+    dist.put("B", 0);
+    dist.put("C", 0);
+    dist.put("D", 0);
+    dist.put("F", 0);
 
-        for (Enrollment e : courseEnrollments) {
-            double score = e.getTotalMark();
-            sum += score;
-            if (score > highest) highest = score;
-            if (score < lowest) lowest = score;
-            if (e.isPassed()) passedCount++;
+    for (Enrollment e : gradedEnrollments) {
+        double score = e.getTotalMark();
+        sum += score;
+        if (score > highest) highest = score;
+        if (score < lowest) lowest = score;
+        if (e.isPassed()) passedCount++;
 
-            String grade = e.getLetterGrade();
-            dist.put(grade, dist.getOrDefault(grade, 0) + 1);//هات عدد الطلاب اللي جابوا التقدير ده (ولو لسه مفيش اعتبرهم 0)، زود عليهم 1
-        }
+        String grade = e.getLetterGrade();
+        dist.put(grade, dist.getOrDefault(grade, 0) + 1);
+    }
 
-        double average = sum / courseEnrollments.size();
-        double passRate = (passedCount * 100.0) / courseEnrollments.size();
+    double average = sum / gradedEnrollments.size();
+    double passRate = (passedCount * 100.0) / gradedEnrollments.size();
 
-        StringBuilder sb = new StringBuilder();
-        sb.append("=== Statistics for ").append(course.getCourseCode()).append(" - ").append(course.getTitle()).append(" ===\n");
-        sb.append("Enrolled Students : ").append(courseEnrollments.size()).append("\n");
-        sb.append("Average Score     : ").append(String.format("%.2f", average)).append("\n");
-        sb.append("Highest Score     : ").append(String.format("%.2f", highest)).append("\n");
-        sb.append("Lowest Score      : ").append(String.format("%.2f", lowest)).append("\n");
-        sb.append("Pass Rate         : ").append(String.format("%.1f%%", passRate)).append("\n");// Format the pass rate to one decimal place and append a percentage sign for clarity
-        sb.append("Grade Distribution: ").append(dist).append("\n");
-        return sb.toString();
+    StringBuilder sb = new StringBuilder();
+    sb.append("=== Statistics for ").append(course.getCourseCode()).append(" - ").append(course.getTitle()).append(" ===\n");
+    sb.append("Enrolled Students : ").append(totalEnrolled).append(" (Graded: ").append(gradedEnrollments.size()).append(")\n");
+    sb.append("Average Score     : ").append(String.format("%.2f", average)).append("\n");
+    sb.append("Highest Score     : ").append(String.format("%.2f", highest)).append("\n");
+    sb.append("Lowest Score      : ").append(String.format("%.2f", lowest)).append("\n");
+    sb.append("Pass Rate         : ").append(String.format("%.1f%%", passRate)).append("\n");
+    sb.append("Grade Distribution: ").append(dist).append("\n");
+    return sb.toString();
     }
 
     public List<Student> getTopStudents(String courseCode, int n) throws CourseNotFoundException {
@@ -319,13 +335,13 @@ public class GradingSystem {
     }
 
     public List<Student> getStudentsAtRisk() {
-        List<Student> atRisk = new ArrayList<>();
-        for (Enrollment e : enrollments) {
-            if (e.getPercentage() <= 50.0 && !atRisk.contains(e.getStudent())) {
-                atRisk.add(e.getStudent());
-            }
+    List<Student> atRisk = new ArrayList<>();
+    for (Enrollment e : enrollments) {
+        if (e.isFullyGraded() && e.getPercentage() <= 50.0 && !atRisk.contains(e.getStudent())) {
+            atRisk.add(e.getStudent());
         }
-        return atRisk;
+    }
+    return atRisk;
     }
 
     private Enrollment findEnrollment(String studentId, String courseCode) {//دي دالة مساعدة للبحث عن ال انرولمنت بتاع الطالب في الكورس المعين. لو مش موجودة هترمي استثناء
@@ -336,5 +352,143 @@ public class GradingSystem {
             }
         }
         throw new IllegalArgumentException("Student " + studentId + " is not enrolled in course " + courseCode);
+    }
+    public Administrator addAdministrator(String id, String name, String email, String phone) {
+        if (admins.containsKey(id)) {
+            throw new IllegalArgumentException("Admin with ID " + id + " already exists.");
+        }
+        Administrator admin = new Administrator(id, name, email, phone);
+        admins.put(admin.getId(), admin);
+        return admin;
+    }
+
+    public Person findPersonById(String id) {
+        if (id == null || id.trim().isEmpty()) return null;
+        String key = id.trim();
+        for (Student s : students.values()) {
+            if (s.getId().equalsIgnoreCase(key)) return s;
+        }
+        for (Instructor i : instructors.values()) {
+            if (i.getId().equalsIgnoreCase(key)) return i;
+        }
+        for (Administrator a : admins.values()) {
+            if (a.getId().equalsIgnoreCase(key)) return a;
+        }
+        return null;
+    }
+
+    public List<Student> getAllStudents() {
+        return new ArrayList<>(students.values());
+    }
+
+    public List<Instructor> getAllInstructors() {
+        return new ArrayList<>(instructors.values());
+    }
+
+    // --- Save Courses to Disk (Admin requirement) ---
+    public void saveCoursesToFile(String filePath) throws IOException {
+        try (PrintWriter pw = new PrintWriter(new FileWriter(filePath))) {
+            pw.println("CourseCode,Title,CreditHours,InstructorID,InstructorName,TotalMaxMark,EnrolledStudents");
+            for (Course c : courses.values()) {
+                String instId = (c.getInstructor() != null) ? c.getInstructor().getId() : "N/A";
+                String instName = (c.getInstructor() != null) ? c.getInstructor().getName() : "Unassigned";
+                int enrolledCount = 0;
+                for (Enrollment e : enrollments) {
+                    if (e.getCourse().getCourseCode().equals(c.getCourseCode())) {
+                        enrolledCount++;
+                    }
+                }
+                pw.printf("%s,%s,%d,%s,%s,%.2f,%d%n",
+                        c.getCourseCode(),
+                        c.getTitle().replace(",", " "),
+                        c.getCreditHours(),
+                        instId,
+                        instName.replace(",", " "),
+                        c.getTotalMaxMark(),
+                        enrolledCount);
+            }
+        }
+    } 
+    public double calculateGPA(String studentId) throws StudentNotFoundException {
+    Student student = getStudent(studentId);
+    double totalPoints = 0.0;
+    int totalCreditHours = 0;
+
+    for (Enrollment e : student.getEnrollments()) {
+        if (!e.isFullyGraded()) {
+            continue;
+        }
+        int ch = e.getCourse().getCreditHours();
+        totalPoints += e.getGradePoints() * ch;
+        totalCreditHours += ch;
+    }
+
+    if (totalCreditHours == 0) {
+        return 0.0;
+    }
+    return totalPoints / totalCreditHours;
+    }
+    // --- Pre-load Sample Data (10 Students, 3 Instructors, 3 Courses) ---
+    public void loadSampleData() {
+        try {
+            addAdministrator("ADM1", "System Admin", "admin@eng.cu.edu.eg", "01000000000");
+
+            addInstructor("I1", "Dr. Ahmed Hassan", "ahmed@eng.cu.edu.eg", "01011111111", "Professor", "SBME");
+            addInstructor("I2", "Dr. Mona Ali", "mona@eng.cu.edu.eg", "01022222222", "Lecturer", "SBME");
+            addInstructor("I3", "Eng. Karim Tarek", "karim@eng.cu.edu.eg", "01033333333", "Teaching Assistant", "SBME");
+
+            String[] names = {
+                "Omar Khaled", "Sara Mohamed", "Youssef Adel", "Nourhan Samir", "Ali Mostafa",
+                "Hana Wael", "Mahmoud Ehab", "Salma Hany", "Ziad Ashraf", "Mariam Sherif"
+            };
+            for (int i = 0; i < names.length; i++) {
+                String id = "S" + (i + 1);
+                addStudent(id, names[i], id.toLowerCase() + "@eng.cu.edu.eg", "0110000000" + i);
+            }
+
+            Course c1 = addCourse("SBEG107", "Object-Oriented Programming", 3);
+            Course c2 = addCourse("SBEG201", "Data Structures", 3);
+            Course c3 = addCourse("SBEG305", "Biomedical Signals", 3);
+
+            Course[] allCourses = {c1, c2, c3};
+            for (Course c : allCourses) {
+                c.addAssessment("Final Exam", AssessmentType.EXAM, 60);
+                c.addAssessment("Assignment 1", AssessmentType.ASSIGNMENT, 20);
+                c.addAssessment("Course Project", AssessmentType.PROJECT, 20);
+            }
+
+            assignInstructor("SBEG107", "I1");
+            assignInstructor("SBEG201", "I2");
+            assignInstructor("SBEG305", "I3");
+
+            // Sample enrollments & grades
+            double[][] sampleMarks = {
+                {55, 18, 19}, {48, 16, 17}, {40, 15, 16}, {30, 12, 14}, {20, 10, 12},
+                {52, 19, 18}, {45, 17, 15}, {35, 14, 15}, {25, 11, 10}, {58, 20, 19}
+            };
+
+            for (int i = 0; i < 10; i++) {
+                String sId = "S" + (i + 1);
+                enrollStudent(sId, "SBEG107");
+                recordMark(sId, "SBEG107", "Final Exam", sampleMarks[i][0]);
+                recordMark(sId, "SBEG107", "Assignment 1", sampleMarks[i][1]);
+                recordMark(sId, "SBEG107", "Course Project", sampleMarks[i][2]);
+
+                if (i < 6) {
+                    enrollStudent(sId, "SBEG201");
+                    recordMark(sId, "SBEG201", "Final Exam", Math.max(15, sampleMarks[i][0] - 5));
+                    recordMark(sId, "SBEG201", "Assignment 1", sampleMarks[i][1]);
+                    recordMark(sId, "SBEG201", "Course Project", sampleMarks[i][2]);
+                }
+                if (i >= 5) {
+                    enrollStudent(sId, "SBEG305");
+                    recordMark(sId, "SBEG305", "Final Exam", sampleMarks[i][0]);
+                    recordMark(sId, "SBEG305", "Assignment 1", sampleMarks[i][1]);
+                    recordMark(sId, "SBEG305", "Course Project", sampleMarks[i][2]);
+                }
+            }
+        } catch (Exception ex) {
+            System.err.println("Error loading sample data: " + ex.getMessage());
+        }
     }
 }

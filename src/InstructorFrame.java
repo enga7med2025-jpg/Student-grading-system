@@ -21,7 +21,7 @@ public class InstructorFrame extends JFrame {
         this.instructor = instructor;
 
         setTitle("Instructor Portal - " + instructor.getName());
-        setSize(860, 560);
+        setSize(920, 580);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout(8, 8));
@@ -44,21 +44,30 @@ public class InstructorFrame extends JFrame {
         headerRow.add(header, BorderLayout.WEST);
         headerRow.add(logoutBtn, BorderLayout.EAST);
 
-        JPanel courseBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+        JPanel courseBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 4));
         myCoursesCombo = new JComboBox<>();
-        myCoursesCombo.setPreferredSize(new Dimension(220, 26));
-        myCoursesCombo.addActionListener(e -> refreshSelectedCourse());
+        myCoursesCombo.setPreferredSize(new Dimension(210, 26));
+        myCoursesCombo.addActionListener(e -> {
+            refreshSelectedCourse();
+            showCourseAssessments();
+        });
 
+        JButton viewAssessBtn = new JButton("Course Assessments");
+        JButton addAssessBtn = new JButton("Add Assessment");
         JButton statsBtn = new JButton("Course Statistics");
         JButton topBtn = new JButton("Top 3 Students");
         JButton riskBtn = new JButton("At-Risk Students");
 
+        viewAssessBtn.addActionListener(e -> showCourseAssessments());
+        addAssessBtn.addActionListener(e -> handleAddAssessment());
         statsBtn.addActionListener(e -> showCourseStats());
         topBtn.addActionListener(e -> showTopStudents());
         riskBtn.addActionListener(e -> showAtRisk());
 
         courseBar.add(new JLabel("My Courses:"));
         courseBar.add(myCoursesCombo);
+        courseBar.add(viewAssessBtn);
+        courseBar.add(addAssessBtn);
         courseBar.add(statsBtn);
         courseBar.add(topBtn);
         courseBar.add(riskBtn);
@@ -86,7 +95,7 @@ public class InstructorFrame extends JFrame {
         outputArea = new JTextArea(7, 40);
         outputArea.setEditable(false);
         outputArea.setFont(new Font("Monospaced", Font.PLAIN, 13));
-        outputArea.setBorder(BorderFactory.createTitledBorder("Course Statistics & Reports"));
+        outputArea.setBorder(BorderFactory.createTitledBorder("Course Assessments, Statistics & Reports"));
 
         JPanel centerPanel = new JPanel(new BorderLayout(6, 6));
         centerPanel.setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 10));
@@ -102,7 +111,7 @@ public class InstructorFrame extends JFrame {
         studentCombo = new JComboBox<>();
         studentCombo.setPreferredSize(new Dimension(100, 25));
         assessmentCombo = new JComboBox<>();
-        assessmentCombo.setPreferredSize(new Dimension(140, 25));
+        assessmentCombo.setPreferredSize(new Dimension(160, 25));
         markField = new JTextField(6);
         JButton saveMarkBtn = new JButton("Save Assessment Mark");
         saveMarkBtn.addActionListener(e -> handleSaveAssessmentMark());
@@ -141,6 +150,7 @@ public class InstructorFrame extends JFrame {
             outputArea.setText("You are not assigned to any courses yet.");
         } else {
             refreshSelectedCourse();
+            showCourseAssessments();
         }
     }
 
@@ -169,17 +179,81 @@ public class InstructorFrame extends JFrame {
                 for (Enrollment en : s.getEnrollments()) {
                     if (en.getCourse().getCourseCode().equalsIgnoreCase(courseCode)) {
                         studentsTableModel.addRow(new Object[]{
-                        s.getId(),
-                        s.getName(),
-                        en.hasGrades() ? String.format("%.2f", en.getTotalMark()) : "-",
-                        String.format("%.2f", course.getTotalMaxMark()),
-                        en.isFullyGraded() ? String.format("%.1f%%", en.getPercentage()) : "-",
-                        en.getLetterGrade(),
-                        en.getStatus()
-                });
+                                s.getId(),
+                                s.getName(),
+                                en.hasGrades() ? String.format("%.2f", en.getTotalMark()) : "-",
+                                String.format("%.2f", course.getTotalMaxMark()),
+                                en.isFullyGraded() ? String.format("%.1f%%", en.getPercentage()) : "-",
+                                en.getLetterGrade(),
+                                en.getStatus()
+                        });
                     }
                 }
             }
+        } catch (Exception ex) {
+            showError(ex.getMessage());
+        }
+    }
+
+    private void showCourseAssessments() {
+        String courseCode = getSelectedCourseCode();
+        if (courseCode == null) return;
+        try {
+            Course course = system.getCourse(courseCode);
+            StringBuilder sb = new StringBuilder();
+            sb.append("=== Assessments for ").append(course.getCourseCode())
+              .append(" - ").append(course.getTitle()).append(" ===\n");
+            if (course.getAssessments().isEmpty()) {
+                sb.append("No assessments added yet. Click 'Add Assessment' to create one.\n");
+            } else {
+                for (Assessment a : course.getAssessments()) {
+                    sb.append("- ").append(a.toString()).append("\n");
+                }
+                sb.append("Total Max Mark: ").append(String.format("%.2f", course.getTotalMaxMark())).append("\n");
+            }
+            outputArea.setText(sb.toString());
+        } catch (Exception ex) {
+            showError(ex.getMessage());
+        }
+    }
+
+    private void handleAddAssessment() {
+        String courseCode = getSelectedCourseCode();
+        if (courseCode == null) {
+            showError("You have no assigned course selected.");
+            return;
+        }
+        JTextField nameF = new JTextField();
+        JComboBox<AssessmentType> typeBox = new JComboBox<>(AssessmentType.values());
+        JTextField maxF = new JTextField();
+
+        Object[] fields = {"Assessment Name:", nameF, "Type:", typeBox, "Max Mark:", maxF};
+        int res = JOptionPane.showConfirmDialog(this, fields,
+                "Add Assessment to " + courseCode, JOptionPane.OK_CANCEL_OPTION);
+        if (res != JOptionPane.OK_OPTION) return;
+
+        try {
+            String name = nameF.getText().trim();
+            if (name.isEmpty()) {
+                showError("Assessment name cannot be empty.");
+                return;
+            }
+            double maxMark = Double.parseDouble(maxF.getText().trim());
+            Course course = system.getCourse(courseCode);
+
+            for (Assessment existing : course.getAssessments()) {
+                if (existing.getName().equalsIgnoreCase(name)) {
+                    showError("An assessment with the name '" + name + "' already exists in this course.");
+                    return;
+                }
+            }
+
+            course.addAssessment(name, (AssessmentType) typeBox.getSelectedItem(), maxMark);
+            refreshSelectedCourse();
+            showCourseAssessments();
+            JOptionPane.showMessageDialog(this, "Assessment added successfully to " + course.getCourseCode() + "!");
+        } catch (NumberFormatException ex) {
+            showError("Max mark must be a valid number.");
         } catch (Exception ex) {
             showError(ex.getMessage());
         }

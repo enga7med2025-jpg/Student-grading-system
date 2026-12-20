@@ -144,13 +144,6 @@ public class GradingSystem {
     public List<Course> getAllCourses() {
         return new ArrayList<>(courses.values());
     }
-        public List<Student> getAllStudents() {
-        return new ArrayList<>(students.values());
-    }
-
-    public List<Instructor> getAllInstructors() {
-        return new ArrayList<>(instructors.values());
-    }
 
     public List<Enrollment> getAllEnrollments() {
         return new ArrayList<>(enrollments);

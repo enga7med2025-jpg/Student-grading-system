@@ -50,7 +50,7 @@ public class AdminFrame extends JFrame {
 
         // Center: All Courses Table
         courseTableModel = new DefaultTableModel(
-                new String[]{"Code", "Title", "Credit Hours", "Instructor", "Assessments", "Total Max Mark"}, 0) {
+                new String[]{"Code", "Title", "Credit Hours", "Instructor", "Total Max Mark"}, 0) {
             @Override
             public boolean isCellEditable(int row, int col) {
                 return false;
@@ -78,18 +78,16 @@ public class AdminFrame extends JFrame {
         JPanel courseRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 4));
         courseRow.setBorder(BorderFactory.createTitledBorder("Manage Courses"));
         codeField = new JTextField(8);
-        titleField = new JTextField(16);
+        titleField = new JTextField(18);
         hoursField = new JTextField(4);
 
         JButton addBtn = new JButton("Add Course");
         JButton editBtn = new JButton("Edit");
         JButton deleteBtn = new JButton("Delete Course");
-        JButton addAssessBtn = new JButton("Add Assessment");
 
         addBtn.addActionListener(e -> handleAddCourse());
         editBtn.addActionListener(e -> handleEditCourse());
         deleteBtn.addActionListener(e -> handleDeleteCourse());
-        addAssessBtn.addActionListener(e -> handleAddAssessment());
 
         courseRow.add(new JLabel("Code:"));
         courseRow.add(codeField);
@@ -100,7 +98,6 @@ public class AdminFrame extends JFrame {
         courseRow.add(addBtn);
         courseRow.add(editBtn);
         courseRow.add(deleteBtn);
-        courseRow.add(addAssessBtn);
 
         // Row 2: Assign Instructor to Course
         JPanel assignRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 4));
@@ -133,7 +130,6 @@ public class AdminFrame extends JFrame {
                     c.getTitle(),
                     c.getCreditHours(),
                     inst,
-                    c.getAssessments().size(),
                     c.getTotalMaxMark()
             });
         }
@@ -195,33 +191,6 @@ public class AdminFrame extends JFrame {
             hoursField.setText("");
             refreshData();
             JOptionPane.showMessageDialog(this, "Course deleted.");
-        } catch (Exception ex) {
-            showError(ex.getMessage());
-        }
-    }
-
-    private void handleAddAssessment() {
-        String code = codeField.getText().trim();
-        if (code.isEmpty()) {
-            showError("Select a course first.");
-            return;
-        }
-        JTextField nameF = new JTextField();
-        JComboBox<AssessmentType> typeBox = new JComboBox<>(AssessmentType.values());
-        JTextField maxF = new JTextField();
-
-        Object[] fields = {"Assessment Name:", nameF, "Type:", typeBox, "Max Mark:", maxF};
-        int res = JOptionPane.showConfirmDialog(this, fields, "Add Assessment to " + code, JOptionPane.OK_CANCEL_OPTION);
-        if (res != JOptionPane.OK_OPTION) return;
-
-        try {
-            Course c = system.getCourse(code);
-            c.addAssessment(nameF.getText().trim(), (AssessmentType) typeBox.getSelectedItem(),
-                    Double.parseDouble(maxF.getText().trim()));
-            refreshData();
-            JOptionPane.showMessageDialog(this, "Assessment added to " + c.getCourseCode());
-        } catch (NumberFormatException ex) {
-            showError("Max mark must be a valid number.");
         } catch (Exception ex) {
             showError(ex.getMessage());
         }
